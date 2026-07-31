@@ -1,13 +1,17 @@
 import type { AxiosInstance } from "axios";
 import axios from "axios";
 
-const createApiInstance = (): AxiosInstance => {
+const GIST_ID = 'c695194f270beb73384b82b9efc7ee90';
+const GIST_URL = `https://gist.githubusercontent.com/Bebel132/${GIST_ID}/raw/ipub-api.json`;
+
+const createApiInstance = async (): Promise<AxiosInstance> => {
     return axios.create({
-        baseURL: import.meta.env.VITE_API_URL,
+        baseURL: await fetch(`${GIST_URL}?t=${Date.now()}`).then(res => res.json()).then(data => data.api_url
+        ),
     })
 }
 
-const api = createApiInstance();
+const api = await createApiInstance();
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem("access_token");
 
