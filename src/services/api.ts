@@ -6,8 +6,7 @@ const GIST_URL = `https://gist.githubusercontent.com/Bebel132/${GIST_ID}/raw/ipu
 
 const createApiInstance = async (): Promise<AxiosInstance> => {
     return axios.create({
-        baseURL: await fetch(`${GIST_URL}?t=${Date.now()}`).then(res => res.json()).then(data => data.api_url
-        ),
+        baseURL: await fetch(`${GIST_URL}?t=${Date.now()}`).then(res => res.json()).then(data => data.api_url+"/api/"),
     })
 }
 
