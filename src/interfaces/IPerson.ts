@@ -6,6 +6,7 @@ export interface IPerson {
     data_nascimento: string;
     data_batismo: string;
     idade: number;
+    status: string;
     tem_foto: boolean;    
 }
 

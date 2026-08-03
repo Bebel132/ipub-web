@@ -163,6 +163,7 @@ const People = () => {
                                     <th>Data de Nascimento</th>
                                     <th>Idade</th>
                                     <th>CPF</th>
+                                    <th>Status</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -177,6 +178,19 @@ const People = () => {
                                     <td>{person.data_nascimento}</td>
                                     <td>{person.idade} anos</td>
                                     <td>{person.cpf}</td>
+                                    <td>
+                                        <div style={{
+                                            backgroundColor: person.status === "Ok" ? "#28ff3a" : "#ff3c3c",
+                                            color: "#fff",
+                                            padding: "0.25rem 0.5rem",
+                                            borderRadius: "4px",
+                                            textAlign: "center",
+                                            margin: "0 auto",
+                                            width: "5rem"
+                                        }}>
+                                            {person.status}
+                                        </div>
+                                    </td>
                                     <td style={{ width: "150px", textAlign: "center" }}>
                                         <div style={{ 
                                             display: "flex", 
