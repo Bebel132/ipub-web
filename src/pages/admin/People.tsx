@@ -8,10 +8,12 @@ import DeleteModal from "../../components/modals/deleteModal"
 import { cardService } from "../../services/cardService"
 import Loader from "../../components/Loading"
 import toast from "react-hot-toast"
+import { congregacoes } from "../../constants/personEnums"
 
 const People = () => {
-    const [ loading, setLoading ] = useState(false);
-    const [search, setSearch] = useState('')
+    const [loading, setLoading] = useState(false);
+    const [search, setSearch] = useState('');
+    const [selectedCongregation, setSelectedCongregation] = useState<string | null>(null);
 
     const { data, isLoading } =
     useQuery<IPerson[]>({
@@ -21,8 +23,8 @@ const People = () => {
 
     const people = useMemo(() => {
     if (!data) return []
-        return data.filter((person) => person.nome.toLowerCase().includes(search.toLowerCase()))
-    }, [data, search])
+        return data.filter((person) => person.nome.toLowerCase().includes(search.toLowerCase()) && (selectedCongregation ? person.congregacao === selectedCongregation : true))
+    }, [data, search, selectedCongregation])
 
     const [selectedPerson, setSelectedPerson] = useState<IPerson | undefined>()
     const [selectedIds, setSelectedIds] = useState<string[]>([])
@@ -88,13 +90,27 @@ const People = () => {
                 marginTop: "1rem"
                 }}
             >
-                <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Buscar..."
-                    style={{ maxWidth: "500px", width: "100%", padding: "0.5rem" }}
-                />
+                <div style={{ display: "flex", gap: "0.5rem" }}>
+                    <input
+                        type="text"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Buscar..."
+                        style={{ maxWidth: "500px", width: "300px", padding: "0.5rem" }}
+                    />
+                    <select
+                        value={selectedCongregation || ''}
+                        onChange={(e) => setSelectedCongregation(e.target.value || null)}
+                        style={{ maxWidth: "200px", width: "100%", padding: "0.5rem" }}
+                    >
+                        <option value="">Todas as congregações</option>
+                        {
+                            Object.entries(congregacoes).map(([key, value]) => (
+                                <option key={key} value={value}>{value}</option>
+                            ))
+                        }
+                    </select>
+                </div>
                 <button style={{
                         backgroundColor: "#2f5fff",
                         padding: "0.5rem 1rem",
