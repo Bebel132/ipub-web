@@ -38,6 +38,7 @@ const EditForm = ({ person, onClose }: EditFormProps) => {
             data_nascimento: formData.get("data_nascimento") as string,
             data_batismo: formData.get("data_batismo") as string,
             idade: person!.idade,
+            status: person!.status,
             tem_foto: person!.tem_foto
         };
         
