@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { personService } from "../../services/personService"
 import { type IPerson } from "../../interfaces/IPerson"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import EditModal from "../../components/modals/editModal"
 import NewModal from "../../components/modals/newModal"
 import DeleteModal from "../../components/modals/deleteModal"
@@ -14,17 +14,7 @@ const People = () => {
     const [loading, setLoading] = useState(false);
     const [search, setSearch] = useState('');
     const [selectedCongregation, setSelectedCongregation] = useState<string | null>(null);
-
-    const { data, isLoading } =
-    useQuery<IPerson[]>({
-        queryKey: ['people'],
-        queryFn: () => personService.get()
-    })
-
-    const people = useMemo(() => {
-    if (!data) return []
-        return data.filter((person) => person.nome.toLowerCase().includes(search.toLowerCase()) && (selectedCongregation ? person.congregacao === selectedCongregation : true))
-    }, [data, search, selectedCongregation])
+    const [showOnlyOkStatus, setShowOnlyOkStatus] = useState(false);
 
     const [selectedPerson, setSelectedPerson] = useState<IPerson | undefined>()
     const [selectedIds, setSelectedIds] = useState<string[]>([])
@@ -37,6 +27,29 @@ const People = () => {
 
     const [deleteOpen, setDeleteOpen] = useState(false)
     const handleCloseDelete = () => setDeleteOpen(false)
+
+    const { data, isLoading } =
+    useQuery<IPerson[]>({
+        queryKey: ['people'],
+        queryFn: () => personService.get()
+    })
+
+    const people = useMemo(() => {
+        if (!data) return []
+
+        return data.filter((person) => {
+            const normalizedStatus = person.status?.toLowerCase();
+            const matchesStatus = !showOnlyOkStatus || normalizedStatus === 'ok' || normalizedStatus === 'ativo';
+            const matchesSearch = person.nome.toLowerCase().includes(search.toLowerCase());
+            const matchesCongregation = selectedCongregation ? person.congregacao === selectedCongregation : true;
+
+            return matchesStatus && matchesSearch && matchesCongregation;
+        })
+    }, [data, search, selectedCongregation, showOnlyOkStatus])
+
+    useEffect(() => {
+        setSelectedIds([])
+    }, [search, selectedCongregation, showOnlyOkStatus])
 
     const selectId = (id: string) => {
         if (selectedIds.includes(id)) {
@@ -53,6 +66,8 @@ const People = () => {
             setSelectedIds(people.map((person) => person.id))
         }
     }
+
+    const isAllVisibleSelected = people.length > 0 && selectedIds.length === people.length
 
     const handlePrint = () => {
         setLoading(true);
@@ -110,6 +125,16 @@ const People = () => {
                             ))
                         }
                     </select>
+                    <div>
+                        <label htmlFor="ativo">Filtrar por status OK:</label>
+                        <input
+                            type="checkbox"
+                            name="ativo"
+                            id="ativo"
+                            checked={showOnlyOkStatus}
+                            onChange={(e) => setShowOnlyOkStatus(e.target.checked)}
+                        />
+                    </div>
                 </div>
                 <button style={{
                         backgroundColor: "#2f5fff",
@@ -157,7 +182,13 @@ const People = () => {
                                 backgroundColor: "#f0f0f0",
                             }}>
                                 <tr>
-                                    <th><input type="checkbox" onChange={selectAll} /></th>
+                                    <th>
+                                        <input
+                                            type="checkbox"
+                                            checked={isAllVisibleSelected}
+                                            onChange={selectAll}
+                                        />
+                                    </th>
                                     <th>Nome</th>
                                     <th>Congregação</th>
                                     <th>Data de Nascimento</th>
@@ -171,7 +202,11 @@ const People = () => {
                                 {people.map((person) => (
                                 <tr key={person.id}>
                                     <td style={{ width: "30px", textAlign: "center" }}>
-                                        <input type="checkbox" checked={selectedIds.includes(person.id)} onChange={() => selectId(person.id)} />
+                                        <input
+                                            type="checkbox"
+                                            checked={selectedIds.includes(person.id)}
+                                            onChange={() => selectId(person.id)}
+                                        />
                                     </td>
                                     <td>{person.nome}</td>
                                     <td>{person.congregacao}</td>
