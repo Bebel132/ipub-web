@@ -19,3 +19,9 @@ table, th, td {
 tr:nth-child(even) {
     background-color: #E7E9EB;
 }
+
+/* Animação de giro usada pelo loader em People.tsx */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
