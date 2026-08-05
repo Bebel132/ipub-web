@@ -101,7 +101,6 @@ const People = () => {
         try {
             // 1. Inicia o job
             const job: PrintJobResponse = await cardService.print(selectedIds);
-            toast.success(job.message);
 
             // 2. Inicia o polling
             pollJobStatus(job.job_id);
@@ -248,9 +247,13 @@ const People = () => {
                             onClick={handlePrint}
                             disabled={isGeneratingPdf}
                         >
-                            {!isGeneratingPdf && (
+                            {!isGeneratingPdf ? (
                                 <>
                                     <span>Imprimir ({selectedIds.length})</span>
+                                </>
+                            ) : (
+                                <>
+                                    <span>Imprimindo ({selectedIds.length})</span>
                                 </>
                             )}
                         </button>
